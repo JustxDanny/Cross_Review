@@ -1,0 +1,12 @@
+# cross-review run artifacts (per-run; bundle reviewed code — keep out of the repo)
+.claude/reviews/
+
+# python
+__pycache__/
+*.pyc
+
+# agy output drops (track the template dir, not its contents)
+_template/agy-out/*
+!_template/agy-out/.gitkeep
+# ignore agy-out at repo root only (not the template's tracked one)
+/agy-out/
