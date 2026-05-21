@@ -77,7 +77,7 @@ For each finding:
 
 ```
 ### <Title> — <Severity>
-- File: `path:line-line`
+- Location: `path` + function/symbol name + a short verbatim snippet — do NOT cite line numbers (frequently inaccurate); quote code so it's locatable by search
 - Attack: <one paragraph: what an attacker does, what they get>
 - Fix: <one paragraph + code block>
 - Verify: <how to confirm the fix worked — test command, payload that should now fail>

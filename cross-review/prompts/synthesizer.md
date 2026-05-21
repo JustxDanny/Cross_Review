@@ -13,7 +13,7 @@ Your job: produce ONE unified, deduplicated, ranked review. You are not adding n
 
 ### Step 1 — Deduplicate
 
-When multiple reports flag the same underlying issue (same file, same line, same root cause), merge into ONE entry. List all sources that flagged it. A finding flagged by 3 reviewers is stronger signal than one flagged by 1.
+When multiple reports flag the same underlying issue (same file, same function/code location, same root cause), merge into ONE entry. List all sources that flagged it. A finding flagged by 3 reviewers is stronger signal than one flagged by 1.
 
 When reports flag related-but-distinct issues (same file, different bugs), keep them separate.
 
@@ -57,7 +57,7 @@ When two reports disagree on severity OR recommendation for the same finding, su
 ## Critical (ship blocker)
 ### 1. <Title>
 - **Sources:** <e.g. specialist-security + deep-solo>
-- **Files:** `path:line-line` (multiple if applicable)
+- **Files:** `path` + function/symbol + verbatim snippet (multiple if applicable) — no line numbers (frequently inaccurate)
 - **Issue:** <one paragraph>
 - **Fix:** <concrete + code block if useful>
 - **Verify:** <how to confirm fix>

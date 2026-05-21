@@ -22,7 +22,7 @@ In 2-3 paragraphs, describe:
 
 Walk every input boundary, auth surface, secret-handling location, and external dependency. For each concern, note:
 - Severity (Critical / High / Medium / Low)
-- Exact `file:line` reference
+- Location: `path` + function/symbol name + a short verbatim snippet (do NOT cite line numbers — they're frequently inaccurate)
 - Concrete attack scenario (one paragraph max)
 - Concrete fix with code example
 - How to verify the fix
@@ -57,14 +57,14 @@ End with:
 - High: <count> findings
 - Medium: <count> findings
 - Low / Nit: <count> findings
-- Most dangerous single finding: <one-line description with file:line>
+- Most dangerous single finding: <one-line description + file/function/snippet>
 - Most underrated finding (likely missed by others): <description>
 ```
 
 ## Output rules
 
 - Markdown only. No JSON, no YAML.
-- Use `file:line` format for every code reference.
+- Locate every code reference by `path` + function/symbol + a short verbatim snippet. Do NOT cite line numbers — they're frequently inaccurate; quote the code so it can be found by search.
 - Show fixes as code blocks with the language tag.
 - No filler. No "consider" without specific reasoning. Every finding earns its place by being concrete and actionable.
 - If the diff/scope is empty or unparseable, say so and stop. Do not invent findings.

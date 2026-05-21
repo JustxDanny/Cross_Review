@@ -72,7 +72,7 @@ For each finding:
 
 ```
 ### <Title> — <Severity>
-- File: `path:line-line`
+- Location: `path` + function/symbol name + a short verbatim snippet — do NOT cite line numbers (frequently inaccurate); quote code so it's locatable by search
 - Impact: <expected effect: ms saved, KB removed, ranking improvement, etc.>
 - Fix: <concrete change + code/config block>
 - Verify: <Lighthouse delta, WebPageTest scenario, or specific metric to recheck>

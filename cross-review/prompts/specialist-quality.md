@@ -76,7 +76,7 @@ For each finding:
 
 ```
 ### <Title> — <Severity>
-- File: `path:line-line`
+- Location: `path` + function/symbol name + a short verbatim snippet — do NOT cite line numbers (frequently inaccurate); quote code so it's locatable by search
 - Problem: <one sentence: what's wrong and why it bites later>
 - Fix: <concrete refactor — show before/after if non-trivial>
 - Effort: <Trivial / Small / Medium / Large>
