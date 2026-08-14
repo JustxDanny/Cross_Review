@@ -1,6 +1,14 @@
 # Agy Delegation — Brain/Muscle Model
 
-Daniel has a Google AI Pro subscription with **Antigravity CLI (`agy`)** installed and authenticated. `agy` replaced gemini-cli on 2026-05-20 (gemini-cli is being deprecated next month).
+This workflow drives **Antigravity CLI (`agy`)**, assuming it is installed and
+authenticated on the machine. `agy` replaced gemini-cli here on 2026-05-20
+(gemini-cli is being deprecated).
+
+> **Auth is your responsibility, and it matters.** Automated, headless invocation
+> is metered-API territory. Check your provider's terms before pointing this at
+> any credential — consumer subscription tiers generally permit only the
+> subscriber's own interactive use, and wiring one into an automated pipeline can
+> cost you the account. Use an API key or an officially-offered free API tier.
 
 - **Claude = Brain:** Planning, architecture, review, orchestration
 - **Agy = Muscle:** Bulk execution, boilerplate generation, large-scale transforms, image generation
@@ -22,7 +30,7 @@ agy --dangerously-skip-permissions -p "$(cat AGY.md)"
 **When Claude orchestrates via the Bash tool** (console-less subprocess) — agy v1.0.0 silently no-ops without a real Windows ConPTY. `winpty`, faked `COLUMNS/LINES`, piped stdin, and child shells all fail. The launcher `_bin/agy_run.py` spawns agy inside a genuine ConPTY via **pywinpty** — confirmed working headless from the Bash tool 2026-05-21:
 
 ```bash
-python ~/projects/With_Gemini/_bin/agy_run.py --timeout 900 --prompt "$(cat AGY.md)"
+python ~/projects/Cross_Review/_bin/agy_run.py --timeout 900 --prompt "$(cat AGY.md)"
 ```
 
 - **pywinpty ConPTY** is the only thing that makes agy run headless from Claude's subprocess. `pip install pywinpty` if missing.
@@ -47,7 +55,7 @@ Image gen is **not** a CLI flag in agy. The agent invokes a built-in `generate_i
 ### New image (Claude orchestration via launcher)
 
 ```bash
-python ~/projects/With_Gemini/_bin/agy_run.py --timeout 300 --prompt 'Run generate_image immediately.
+python ~/projects/Cross_Review/_bin/agy_run.py --timeout 300 --prompt 'Run generate_image immediately.
 - Prompt: "Glassmorphism dark-mode card, isometric, neon accents"
 - ImageName: "glass_card_hero"
 Do not write code or plans. Execute and exit.'
@@ -59,7 +67,7 @@ cp "$SRC" ./agy-out/glass_card_hero.png
 ### Edit existing image
 
 ```bash
-python ~/projects/With_Gemini/_bin/agy_run.py --timeout 300 --prompt 'Run generate_image immediately to modify an existing asset.
+python ~/projects/Cross_Review/_bin/agy_run.py --timeout 300 --prompt 'Run generate_image immediately to modify an existing asset.
 - Prompt: "Change button color to emerald green"
 - ImageName: "glass_card_v2"
 - ImagePaths: ["C:/absolute/path/to/original.png"]

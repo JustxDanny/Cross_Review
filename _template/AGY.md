@@ -1,7 +1,7 @@
 # Agy Task Spec
 
 > Written by Claude. agy needs a real ConPTY, so:
-> - **Claude (Bash tool):** `python ~/projects/With_Gemini/_bin/agy_run.py --timeout 900 --prompt "$(cat AGY.md)"`
+> - **Claude (Bash tool):** `python ~/projects/Cross_Review/_bin/agy_run.py --timeout 900 --prompt "$(cat AGY.md)"`
 >   (pywinpty synthesizes the ConPTY — agy no-ops from a console-less subprocess without it).
 > - **Daniel (own terminal):** `agy --dangerously-skip-permissions -p "$(cat AGY.md)"`
 >
