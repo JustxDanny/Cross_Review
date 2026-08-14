@@ -1,41 +1,127 @@
-# With_Gemini — Brain/Muscle Projects
+# Cross_Review
 
-Use this folder when you want Claude to delegate execution to **agy** (Google Antigravity CLI). Folder name kept for muscle memory; the underlying tool changed from gemini-cli to `agy` on 2026-05-20.
+**Code review by an AI that didn't write the code.**
 
-## When to use this folder
+*[Читать на русском →](README.ru.md)*
 
-- Bulk SSH operations across many servers
-- Image generation/processing (via Imagen 3)
-- Large boilerplate generation (20+ similar files)
-- Heavy text transforms on massive files
-- When hitting Claude session limits
+---
 
-## Workflow
+## The idea
 
-1. Start a Claude Code session in the project folder
-2. Claude writes `AGY.md` with exact task spec
-3. Run (Daniel's terminal): `agy --dangerously-skip-permissions -p "$(cat AGY.md)"`
-   Or (Claude orchestration via Bash tool): `python ~/projects/With_Gemini/_bin/agy_run.py --timeout 900 --prompt "$(cat AGY.md)"` (pywinpty ConPTY — agy no-ops headless without it)
-4. Agy drops output into `agy-out/`
-5. Claude reviews output and iterates
+When you ask Claude to review code Claude just wrote, it agrees with itself. Same
+model, same training, same blind spots. The review feels thorough and finds
+almost nothing, because the reviewer already believes the code is right.
 
-## New project
+The fix isn't a better prompt. It's **a different vendor**.
 
-Copy `_template/` to your new project name.
+Cross_Review sends the diff to Gemini through Google's Antigravity CLI, gets four
+independent reviews back, has a fifth pass merge them, and only then lets Claude
+read the result and argue with it. Two vendors, five passes, one verdict.
 
-## Repository layout
+I designed the whole thing myself, and it has caught real bugs every single time
+I've run it.
+
+## The topology
 
 ```
-With_Gemini/
-  CLAUDE.md            delegation rules (brain/muscle), invocation, image-gen, troubleshooting
-  README.md            this file
-  _bin/agy_run.py      pywinpty ConPTY launcher — runs agy headless from a console-less subprocess
-  _template/           copy to start a new delegation project (AGY.md spec + tasks/ + agy-out/)
-  cross-review/        v1.0 snapshot of the /cross-review system (live copies live in ~/.claude)
+                    your diff
+                        │
+        ┌───────────────┼───────────────┐
+        ▼               ▼               ▼
+   Layer 1          Layer 2 — three specialists, sequential
+   deep-solo    ┌─────────┬──────────┬──────────┐
+   full scope   │ security│ perf+SEO │ quality  │
+   multi-pass   └────┬────┴─────┬────┴────┬─────┘
+        │            │          │         │
+        └────────────┴────┬─────┴─────────┘
+                          ▼
+                     Layer 3 — synthesis
+                     merges all four reports
+                          │
+                          ▼
+                     Layer 4 — Claude
+                     meta-review, disputes what it
+                     disagrees with, writes the verdict
 ```
 
-`.claude/reviews/` (per-run review artifacts) and `agy-out/` contents are gitignored.
+Every reviewer is blind to the others. They only meet at the synthesis step, so
+four findings on the same line means four independent reads agreed — not one
+reviewer repeating itself.
 
-## Reference
+**Claude gets the last word, not the first.** It reads the synthesis and is
+expected to push back: findings get marked confirmed, disputed, or dismissed with
+a reason. A review you can't argue with is just a wall of text.
 
-Full delegation rules, image-gen patterns, and troubleshooting in `CLAUDE.md` in this folder.
+## Why it's built this way
+
+**Sequential, not parallel.** Firing four CLI calls at once looks faster and
+returns four empty files — the CLI holds a single-instance auth lock and the
+losers exit silently. Found the hard way.
+
+**Used rarely, and heavily when used.** This isn't a pre-commit hook. It runs
+once or twice per project, near completion, and it is deliberately expensive:
+depth and triangulation over speed. Using it constantly would make it noise.
+
+**Headless was the hard part.** The CLI silently no-ops when it can't find a real
+Windows console — no error, no output, exit code 0. `winpty`, faked
+`COLUMNS`/`LINES`, piped stdin, wrapper shells: all failed. What works is
+`_bin/agy_run.py`, which spawns the CLI inside a genuine ConPTY through
+**pywinpty**, strips the ANSI/OSC noise out of the result, and enforces a real
+timeout. That launcher is the load-bearing piece of this whole repo.
+
+## Repo layout
+
+```
+Cross_Review/
+├── _bin/agy_run.py     the pywinpty ConPTY launcher — makes headless work at all
+├── cross-review/       the review system
+│   ├── cross-review.md   the orchestrator (a Claude Code slash command)
+│   ├── design.md         why it's shaped like this, and what was tried first
+│   └── prompts/          the five reviewer prompts
+├── _template/          starting point for a new delegation project
+└── CLAUDE.md           the delegation rules — when to hand work off, when not to
+```
+
+## Running it
+
+The launcher is the entry point for any headless call:
+
+```bash
+python _bin/agy_run.py --timeout 900 --prompt "$(cat AGY.md)"
+```
+
+The full review runs as a slash command inside Claude Code (`/cross-review`),
+which orchestrates all five passes and writes the final verdict to a file.
+`cross-review/cross-review.md` is the whole orchestrator, readable top to bottom.
+
+### Before you point this at anything
+
+**Two warnings, both learned rather than guessed.**
+
+**Auth.** Automated headless invocation is metered-API territory. Consumer
+subscription tiers generally allow only the subscriber's own interactive use, and
+wiring one into an automated pipeline can cost you the account. Use an API key or
+an officially-offered free API tier, and read your provider's terms first.
+
+**Untrusted code.** The reviewers run with tool-approval disabled. `--sandbox`
+does **not** block tool execution — I probed this specifically, and it doesn't.
+Reviewing code you don't control means a comment in that code can issue
+instructions to the reviewer, and the reviewer can act on them. Never point this
+at an external PR outside a disposable VM.
+
+## The other half: delegation
+
+The same launcher backs a second, simpler pattern — Claude plans and reviews,
+Antigravity does the bulk work. Generating twenty near-identical files, running
+the same command across a fleet of servers, heavy mechanical transforms. Claude
+writes the spec, the other model executes it, Claude checks the output.
+
+Rules for what to hand off and what never to hand off are in
+[CLAUDE.md](CLAUDE.md), including a short playbook for keeping a fast, overconfident
+model honest.
+
+## Status
+
+Works. Used on real projects. One known limitation: an IP range being blocked by
+the provider takes the whole thing offline, which is where it currently stands —
+the orchestration is sound, the transport needs an alternative.

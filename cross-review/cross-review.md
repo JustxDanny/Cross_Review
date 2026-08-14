@@ -1,12 +1,12 @@
 ---
-description: Z+ multi-agent cross-vendor code review using agy (Antigravity CLI, pinned to Gemini 3.5 Flash High via Daniel's Google AI Pro sub) — 4 specialists + 1 synthesizer — followed by Claude meta-review. Used rarely, taxing when used. See ~/projects/docs/cross-review-design.md for full design rationale.
+description: Z+ multi-agent cross-vendor code review using agy (Antigravity CLI, pinned to Gemini 3.5 Flash High) — 4 specialists + 1 synthesizer — followed by Claude meta-review. Used rarely, taxing when used. See design.md for full design rationale.
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 argument-hint: "[--working | --last N | --files <paths> | --full]"
 ---
 
 # /cross-review — Multi-agent code review
 
-You are about to orchestrate a deep cross-vendor code review using **agy** (Google Antigravity CLI; pinned model: Gemini 3.5 Flash High via Daniel's Google AI Pro tier) plus your own meta-review. This is the **Z+ topology**:
+You are about to orchestrate a deep cross-vendor code review using **agy** (Google Antigravity CLI; pinned model: Gemini 3.5 Flash High) plus your own meta-review. This is the **Z+ topology**:
 
 - **Layer 1**: deep-solo agy (full scope, multi-pass, holistic)
 - **Layer 2**: 3 specialist agy runs, sequential (Security / Perf+SEO / Quality)

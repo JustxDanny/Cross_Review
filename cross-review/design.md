@@ -8,13 +8,13 @@
 
 > **Migration 2026-05-20:** The 5 review calls were originally `gemini --model gemini-3.1-pro-preview --approval-mode plan` (gemini-cli). gemini-cli is deprecated next month and was uninstalled. Calls now go through **`agy`** (Google Antigravity CLI v1.0.0+), pinned to whatever model is set via `/model` (default: Gemini 3.5 Flash High). The Z+ topology, prompts, and artifact layout are unchanged. **Quality tradeoff:** we can no longer target Gemini Pro specifically per-call — agy uses one globally pinned model. If review depth degrades, re-run `/model` interactively and pick the strongest Pro-tier option available.
 >
-> **Update 2026-05-21:** agy calls now run **headless from Claude's Bash tool** via `~/projects/With_Gemini/_bin/agy_run.py` (pywinpty ConPTY) — no manual paste-back. Calls are **sequential**: parallel agy invocations contend on the single-instance auth lock and return empty output. The earlier `winpty`-wrapper approach never actually worked from a console-less subprocess; pywinpty is what fixed it.
+> **Update 2026-05-21:** agy calls now run **headless from Claude's Bash tool** via `~/projects/Cross_Review/_bin/agy_run.py` (pywinpty ConPTY) — no manual paste-back. Calls are **sequential**: parallel agy invocations contend on the single-instance auth lock and return empty output. The earlier `winpty`-wrapper approach never actually worked from a console-less subprocess; pywinpty is what fixed it.
 
 ---
 
 ## Purpose
 
-Daniel needed a cross-vendor code review mechanism. Self-review (Claude reviewing Claude's own work) has correlated biases — same model, same training, same blindspots. Real bias-mitigation requires a different vendor. He has Google AI Pro (Gemini-3.1-pro-preview via gemini-cli oauth-personal). The command harnesses Gemini for the bias check.
+Self-review — Claude reviewing Claude's own work — has correlated biases: same model, same training, same blindspots. Real bias-mitigation needs a second vendor. This command harnesses a Gemini-family model through the Antigravity CLI for that bias check, and keeps Claude as the meta-reviewer on top.
 
 Used **rarely** (1–2x per project, near completion). When used, **maximally taxing** is the goal — depth and triangulation over speed.
 
@@ -137,7 +137,7 @@ This is a **soft** auto-trigger:
 
 ## Integration with Daniel's existing workflows
 
-**With_Gemini delegation** (`~/projects/With_Gemini/CLAUDE.md`): that's the *execution* delegation pattern (agy does bulk work). `/cross-review` is the *review* delegation pattern (agy judges Claude's work). They're complementary, not competing. Both go through `agy` post-2026-05-20 migration.
+**Cross_Review delegation** (`~/projects/Cross_Review/CLAUDE.md`): that's the *execution* delegation pattern (agy does bulk work). `/cross-review` is the *review* delegation pattern (agy judges Claude's work). They're complementary, not competing. Both go through `agy` post-2026-05-20 migration.
 
 **Difference:** agy calls during /cross-review use `--sandbox --dangerously-skip-permissions` (non-interactive) instead of `--yolo`. The reviewer must not modify code; it audits. What actually keeps it read-only is the explicit "do not write any files" prompt directive plus the read-only nature of the task — **NOT `--sandbox`**, which (confirmed by probe 2026-05-21) does NOT block tool execution under `--dangerously-skip-permissions`. Consequence: this flag combo is safe on Daniel's own code but a real RCE vector on untrusted input (a prompt injection in reviewed code could run commands). Never cross-review untrusted/external code with it outside a disposable sandbox.
 
