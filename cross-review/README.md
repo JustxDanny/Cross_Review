@@ -1,7 +1,7 @@
-# cross-review — snapshot
+# cross-review · snapshot
 
 Point-in-time copy (v1.0) of the `/cross-review` system. These are **snapshots for
-versioning/backup** — the *live* files Claude Code loads are elsewhere:
+versioning/backup**; the *live* files Claude Code loads are elsewhere:
 
 | Repo copy | Live location (source of truth) |
 |-----------|---------------------------------|
